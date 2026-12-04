@@ -11,7 +11,7 @@ env:
 
 jobs:
   build-and-push:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ubuntu-latest
     permissions:
       contents: read
       packages: write
@@ -22,18 +22,26 @@ jobs:
 
       - name: Install Nightly Rust toolchain
         uses: dtolnay/rust-toolchain@nightly
+        with:
+          targets: aarch64-unknown-linux-gnu
+
+      - name: Install cross
+        uses: taiki-e/install-action@cross
 
       - name: Cache Cargo dependencies
         uses: Swatinem/rust-cache@v2
 
-      - name: Build release binary
-        run: cargo build --release --bin finder-rs || cargo build --release
+      - name: Build ARM64 release binary
+        run: |
+          cross build --release --target aarch64-unknown-linux-gnu --bin finder-rs || \
+          cross build --release --target aarch64-unknown-linux-gnu
 
       - name: Locate compiled binary
         run: |
-          BIN=$(find target/release -maxdepth 1 -type f -executable ! -name "*.so" ! -name "*.d" | head -n 1)
+          BIN=$(find target/aarch64-unknown-linux-gnu/release -maxdepth 1 -type f -executable ! -name "*.so" ! -name "*.d" | head -n 1)
           echo "Found binary: $BIN"
           cp "$BIN" ./app-binary
+          chmod +x ./app-binary
 
       - name: Log in to GitHub Container Registry
         uses: docker/login-action@v3
@@ -42,7 +50,7 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push Docker image
+      - name: Build and push ARM64 Docker image
         uses: docker/build-push-action@v6
         with:
           context: .
