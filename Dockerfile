@@ -1,14 +1,7 @@
-FROM --platform=linux/arm64 debian:bookworm-slim
-
-RUN apt-get update && \
-    apt-get install -y --no-install-recommends ca-certificates libssl3 && \
-    rm -rf /var/lib/apt/lists/*
+FROM gcr.io/distroless/cc-debian12:latest
 
 WORKDIR /app
-RUN mkdir -p /app/data
-
 COPY app-binary /app/app-binary
-RUN chmod +x /app/app-binary
 
 ENV RETENTION_DAYS=2 \
     SERVE=1 \
