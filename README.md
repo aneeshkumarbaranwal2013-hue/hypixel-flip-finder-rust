@@ -17,15 +17,6 @@ against a bare one. See "How it prices" below.
 > repository contains no bot, and what you connect to the flip feed is your
 > responsibility. [Credits and legal notes](#credits--legal).
 
-## Quickstart
-
-```bash
-rustup toolchain install nightly   # SIMD NBT decode needs nightly
-git clone https://github.com/TreXito/baf-finder
-cd baf-finder
-SERVE=1 cargo run --release
-```
-
 First run creates `./data/auctions.sqlite`, collects the last ~60 seconds of
 ended BIN auctions, and starts the loop. A key becomes priceable once it has
 at least `MIN_REFS` (default 5) observed sales, so on a fresh database flips
